@@ -1,0 +1,19 @@
+# engine args
+model_id_or_path: none
+adapters: none
+max_batch_size: 20
+attn_impl: flash_attn
+torch_dtype: bfloat16
+
+# request_config
+request_config:
+  max_tokens: 2048
+  temperature: 0.1
+
+# infer
+pred_name: pred_llm
+
+# custom
+custom_register_path:
+  - med_projects/ct_rate_report_genearte/datasets/chest_report_e2e.py
+  - med_projects/ct_rate_report_genearte/templates/med_qwen3_vl.py

@@ -1,0 +1,51 @@
+# common
+add_version: false
+overwrite_output_dir: true
+num_train_epochs: 10
+per_device_train_batch_size: 8
+per_device_eval_batch_size: 8
+max_length: 8192
+warmup_ratio: 0.03
+create_checkpoint_symlink: true
+
+# train
+model: /yinghepool/zhangshuheng/models/custom/Qwen3-VL-2B-Instruct-t8-mean
+template: med-Qwen3VL-multi-channel-wl
+model_type: qwen3_vl
+train_type: full
+torch_dtype: bfloat16
+learning_rate: 2e-5
+target_modules: all-linear
+gradient_accumulation_steps: 4
+gradient_checkpointing: true
+# lr_scheduler_type: constant_with_warmup
+
+# dataset
+dataset: CT_RATE_train
+val_dataset: CT_RATE_test
+dataloader_num_workers: 8
+remove_unused_columns: false
+
+# train parameters
+freeze_vit: false
+freeze_llm: false
+freeze_aligner: false
+
+# metric
+metric_for_best_model: eval_token_acc
+greater_is_better: true
+
+# output
+eval_steps: 200
+save_steps: 200
+save_total_limit: 20
+logging_steps: 5
+
+# dist
+attn_impl: flash_attention_2
+deepspeed: zero2
+
+# custom
+custom_register_path:
+  - med_projects/ct_rate_report_genearte/datasets/chest_report_e2e.py
+  - med_projects/ct_rate_report_genearte/templates/med_qwen3_vl.py

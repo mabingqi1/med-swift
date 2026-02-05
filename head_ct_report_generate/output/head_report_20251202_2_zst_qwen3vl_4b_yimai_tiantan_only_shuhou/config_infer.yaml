@@ -1,0 +1,19 @@
+# engine args
+model_id_or_path: none
+adapters: none
+max_batch_size: 40
+attn_impl: flash_attn
+
+# request_config
+request_config:
+  max_tokens: 2048
+  temperature: 0.1
+
+# infer
+pred_name: pred_llm
+
+# custom
+custom_register_path:
+  - med_projects/head_ct_report_generate/datasets/head_report_e2e_tiantan.py
+  - med_projects/head_ct_report_generate/datasets/head_report_e2e_yimai.py
+  - med_projects/head_ct_report_generate/templates/med_qwen3_vl.py

@@ -1,0 +1,7 @@
+pod_name: zsh-chest-report-20260121-1-infer
+# gpu_name: "NVIDIA-H100-80GB-HBM3"
+gpu_name: "NVIDIA-H200"
+gpu_num: 8
+namespace: mlops
+container_name: pytorch
+image_name: 172.16.2.121:30002/library/mmengine-base:0.14
