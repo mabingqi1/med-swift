@@ -10,24 +10,23 @@ nvidia-smi
 
 # conda env, 激活自己的conda，注意conda安装路径
 source /yinghepool/zhangshuheng/miniconda3/etc/profile.d/conda.sh
-conda activate ym-qwen3vl
+conda activate med-swift
+
+# delete cache files
+rm -rf ~/.cache/modelscope/hub
+
+# output
+DIR_OUTPUT=$(readlink -f "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)")
 
 # scripts
-DIR_SCRIPTS=/yinghepool/zhangshuheng/codes/med-swift
+DIR_SCRIPTS=$(readlink -f "$DIR_OUTPUT"/../../../../)
 export PYTHONPATH=$DIR_SCRIPTS:$PYTHONPATH
 
 # DIR WORK
 DIR_WORK=$DIR_SCRIPTS
 cd $DIR_WORK
 
-# delete cache files
-rm -rf ~/.cache/modelscope/hub
-
-# output
-DIR_OUTPUT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-
 export MED_IMG_VIS=$DIR_OUTPUT/med_vis
-
 
 # RUN TRAIN
 CONFIG_FILE=$DIR_OUTPUT/config_train.yaml
