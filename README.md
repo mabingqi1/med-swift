@@ -166,3 +166,27 @@ YYYYMMDD_<index>_<model>_<train_type>_<key_setting>
 - `inference/<dataset_name>/infer_results-last.jsonl`：推理结果明细。
 - `inference/<dataset_name>/infer_results-last-evaluation-result.json`：聚合评测指标。
 - `inference/<dataset_name>/infer_results-last-evaluation-list.jsonl`：逐条样本评测明细。
+
+## 9. Git Commit 触发训练约定
+
+- 当 Git `commit message` 写为“启动训练”并携带 yaml 脚本路径时，`claw` 会自动触发训练任务。
+- 对应执行命令为：`batch_cmd run -i xxx.yaml`。
+- 建议 `commit message` 格式：`启动训练：xxx.yaml`。
+- 支持 list 方式一次提交多条 yaml；`claw` 会按列表逐条执行 `batch_cmd run -i <yaml>`。
+- 建议多任务格式：
+  - `启动训练：`
+  - `- path/to/a.yaml`
+  - `- path/to/b.yaml`
+- `xxx.yaml` 使用当前仓库目录下的相对路径（不要写绝对路径）。
+
+示例（单条）：
+```text
+启动训练：report_generate/zsh_head_ct_thick/exps/20260212_1_qwen3vl_4b_full_multi_channel_128/k8s_train.yaml
+```
+
+示例（list）：
+```text
+启动训练：
+- report_generate/zsh_head_ct_thick/exps/20260212_1_qwen3vl_4b_full_multi_channel_128/k8s_train.yaml
+- report_generate/zsh_head_ct_thick/exps/20260212_1_qwen3vl_4b_full_multi_channel_128/k8s_infer.yaml
+```
