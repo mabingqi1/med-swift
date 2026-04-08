@@ -57,6 +57,7 @@ python -m med_swift.cli.main infer \
 
 # RUN EVALUATION
 CONFIG_FILE=$DIR_CURR/config_evaluation.yaml
+MED_SWIFT_CJK_FONT=/yinghepool/mm-train/resources/wqy-zenhei.ttc \
 python -m med_swift.evaluation.report_evaluation_with_report_splitter \
     --config_path $CONFIG_FILE \
     --output_dir $DIR_OUTPUT \
