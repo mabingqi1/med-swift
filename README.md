@@ -189,4 +189,4 @@ YYYYMMDD_<index>_<model>_<train_type>_<key_setting>
 启动训练：
 - report_generate/zsh_head_ct_thick/exps/20260212_1_qwen3vl_4b_full_multi_channel_128/k8s_train.yaml
 - report_generate/zsh_head_ct_thick/exps/20260212_1_qwen3vl_4b_full_multi_channel_128/k8s_infer.yaml
-```
+``` 
