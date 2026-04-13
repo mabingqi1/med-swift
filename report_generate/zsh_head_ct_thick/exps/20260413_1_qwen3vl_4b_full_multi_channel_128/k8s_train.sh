@@ -37,6 +37,14 @@ DIR_OUTPUT=${1:-$DIR_CURR}
 echo "DIR_OUTPUT: $DIR_OUTPUT"
 
 
+# CLEAR OUTPUT
+rm -rf \
+    $DIR_OUTPUT/last $DIR_OUTPUT/best \
+    $DIR_OUTPUT/runs $DIR_OUTPUT/args.json \
+    $DIR_OUTPUT/checkpoint-* $DIR_OUTPUT/images \
+    $DIR_OUTPUT/inference $DIR_OUTPUT/logging.jsonl
+
+
 # RUN TRAIN
 CONFIG_FILE=$DIR_CURR/config_train.yaml
 
