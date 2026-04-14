@@ -12,7 +12,7 @@ create_checkpoint_symlink: true
 model: /yinghepool/zhangshuheng/models/Qwen3-VL-4B-Instruct
 template: med-Qwen3VL-channel
 model_type: qwen3_vl
-train_type: full
+tuner_type: full
 torch_dtype: bfloat16
 learning_rate: 5e-5
 target_modules: all-linear
@@ -26,6 +26,7 @@ val_dataset:
   - head-report-e2e-standard-test-20260122-1000
 dataloader_num_workers: 8
 remove_unused_columns: false
+load_from_cache_file: false
 
 # train parameters
 freeze_vit: false

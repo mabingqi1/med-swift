@@ -36,6 +36,8 @@ echo "DIR_WORK: $DIR_WORK"
 DIR_OUTPUT=${1:-$DIR_CURR}
 echo "DIR_OUTPUT: $DIR_OUTPUT"
 
+# copy to output dir
+cp $DIR_CURR/* $DIR_OUTPUT/
 
 # RUN INFER
 CONFIG_FILE=$DIR_CURR/config_infer.yaml

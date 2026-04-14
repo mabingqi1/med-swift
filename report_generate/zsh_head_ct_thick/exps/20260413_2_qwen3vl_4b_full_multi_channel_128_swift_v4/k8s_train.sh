@@ -38,12 +38,11 @@ echo "DIR_OUTPUT: $DIR_OUTPUT"
 
 
 # CLEAR OUTPUT
-rm -rf \
-    $DIR_OUTPUT/last $DIR_OUTPUT/best \
-    $DIR_OUTPUT/runs $DIR_OUTPUT/args.json \
-    $DIR_OUTPUT/checkpoint-* $DIR_OUTPUT/images \
-    $DIR_OUTPUT/inference $DIR_OUTPUT/logging.jsonl
+mkdir -p $DIR_OUTPUT
+rm -rf $DIR_OUTPUT/*
 
+# copy to output dir
+cp $DIR_CURR/* $DIR_OUTPUT/
 
 # RUN TRAIN
 CONFIG_FILE=$DIR_CURR/config_train.yaml
@@ -59,7 +58,7 @@ FPS_MAX_FRAMES=7000 \
 XYSIZE=384 \
 ZSIZE=128 \
 python -m swift.cli.main sft \
-    --config $CONFIG_FILE \
+    $CONFIG_FILE \
     --output_dir $DIR_OUTPUT
 
 
