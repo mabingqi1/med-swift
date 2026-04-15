@@ -1,5 +1,5 @@
 # engine args
-model_id_or_path: none
+model: none
 adapters: none
 max_batch_size: 40
 attn_impl: flash_attention_2

@@ -5,10 +5,10 @@ from typing import List, Literal, Tuple
 
 import monai.transforms as mtf
 
-from swift.llm import register_template
-from swift.llm.template.template.qwen import Qwen3VLTemplate, QwenTemplateMeta
-from swift.llm.template.template_inputs import StdTemplateInputs
-from swift.llm.template.utils import Context
+from swift.template import register_template
+from swift.template.templates.qwen import Qwen3VLTemplate, QwenTemplateMeta
+from swift.template.template_inputs import StdTemplateInputs
+from swift.template.utils import Context
 
 from med_swift.utils.io import read_zst_or_nii
 from med_swift.utils.transform import ResizeOnly
@@ -107,6 +107,12 @@ class MedQwen3VLTemplate(Qwen3VLTemplate):
                 tokens = ['<|video_pad|>']
             
             return tokens
+    
+    def prepare_generate_kwargs(self, generate_kwargs: dict, *, model=None):
+        for name in ["data", "source"]:
+            if name in generate_kwargs:
+                generate_kwargs.pop(name)
+        return generate_kwargs
 
 
 register_template(QwenTemplateMeta(template_type="med-Qwen3VL-channel", template_cls=MedQwen3VLTemplate))
