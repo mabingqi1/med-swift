@@ -1,0 +1,19 @@
+ # engine args
+model: none
+adapters: none
+max_batch_size: 64 
+attn_impl: flash_attention_2
+
+# request_config
+request_config:
+  max_tokens: 2048
+  temperature: 0.1
+
+# infer
+pred_name: pred_llm
+
+# custom
+custom_register_path:
+  - report_generate/head_report_yh/datasets/head_report_aisuv3.py
+  - report_generate/head_report_yh/templates/med_qwen3_5_vl.py
+  - report_generate/head_report_yh/trainers/med_trainer.py

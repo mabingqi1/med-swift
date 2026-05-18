@@ -1,0 +1,7 @@
+pod_name: mbq-headv7-aisuv3-176k-samplev2-cpt--infer
+gpu_name: "NVIDIA-H200" 
+gpu_num: 2 
+namespace: mlops
+container_name: pytorch
+image_name: 172.16.2.121:30002/library/mmengine-base:0.14
+ 

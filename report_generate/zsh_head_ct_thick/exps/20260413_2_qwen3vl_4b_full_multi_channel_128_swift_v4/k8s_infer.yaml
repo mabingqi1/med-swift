@@ -1,8 +1,0 @@
-pod_name: zsh-report-head-20260413-2-infer
-# 当前规定cmd args的第一个参数是dir_output，用于给llm指定固定dir output
-cmd_args: /yinghepool/mm-train/report_generate/zsh_head_ct_thick/20260413_2_qwen3vl_4b_full_multi_channel_128_swift_v4
-gpu_name: "NVIDIA-H200"
-gpu_num: 4
-namespace: mlops
-container_name: pytorch
-image_name: 172.16.2.121:30002/library/mmengine-base:0.14

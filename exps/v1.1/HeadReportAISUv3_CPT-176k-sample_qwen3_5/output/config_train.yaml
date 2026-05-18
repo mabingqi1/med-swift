@@ -1,0 +1,53 @@
+# common
+add_version: false 
+disable_tqdm: true 
+num_train_epochs: 30
+per_device_train_batch_size: 8
+per_device_eval_batch_size: 1
+max_length: 81920
+warmup_ratio: 0.1
+gradient_accumulation_steps: 2
+ 
+# train
+model: /yinghepool/huyrx/huggingface_hub/Qwen3.5-4b-Instruct
+template: med-Qwen3_5-head-standard
+torch_dtype: bfloat16
+tuner_type: lora
+use_rslora: true
+learning_rate: 2e-5
+lora_rank: 160    
+lora_alpha: 320
+target_modules: all-linear
+freeze_vit: false
+freeze_llm: false
+freeze_aligner: false
+
+# dataset
+dataset:
+  - HeadReport-AISUv3_labelv7-176k_sample8k-train
+  - HeadReport-AISUv3_labelv7-176k_sample5k-train
+  - HeadReport-AISUv3_labelv7-176k_sample1k_pos-train
+  - HeadReport-AISUv3_labelv7-176k_sample1k_pos-train 
+val_dataset: HeadReport-AISUv3_labelv7-GOLD1.8k-val
+dataloader_num_workers: 8
+remove_unused_columns: false
+
+# metric
+metric_for_best_model: eval_token_acc # eval_token_acc
+greater_is_better: true
+
+# output
+eval_steps: 1000
+save_steps: 2000
+save_total_limit: 10
+logging_steps: 5
+
+# dist
+attn_impl: flash_attention_2
+deepspeed: zero2
+
+# custom
+custom_register_path:
+  - report_generate/head_report_yh/datasets/head_report_aisuv3.py
+  - report_generate/head_report_yh/templates/med_qwen3_5_vl.py
+  - report_generate/head_report_yh/trainers/med_trainer.py
