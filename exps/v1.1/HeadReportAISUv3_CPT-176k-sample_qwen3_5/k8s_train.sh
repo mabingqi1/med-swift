@@ -40,7 +40,7 @@ cp $DIR_CURR/* $DIR_OUTPUT/
 
 # RUN TRAIN
 CONFIG_FILE=$DIR_CURR/config_train.yaml
-nproc_per_node=4
+nproc_per_node=8
 NPROC_PER_NODE=$nproc_per_node \
 PYTORCH_CUDA_ALLOC_CONF='expandable_segments:True' \
 VIDEO_MAX_PIXELS=157456 \
