@@ -5,7 +5,7 @@ import json
 from collections import Counter
 import os
 
-FILE_PATH = "/yinghepool/mabingqi/med-swift/other_scripts/aisu_result.jsonl"
+FILE_PATH = "/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/ch2-GOLD437-AISU-label_v7-val.jsonl"
 aisu_txt = "/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/label_v7.txt"
 # aisu_txt = ["骨骼病变软组织病变_颅骨骨折", "骨骼病变软组织病变_颅底骨折", "骨骼病变软组织病变_面颅骨骨折", "骨骼病变软组织病变_骨肿瘤", "骨骼病变软组织病变_陈旧性骨折"]
 
@@ -61,8 +61,8 @@ def analyze_disease_distribution_aisu(file_path, aisu_label_path=None):
 
             total_lines += 1
             data = json.loads(line)
-            # pred_llm = data.get("structure_aisu_v7")
-            pred_llm = data.get('structured_aisu')
+            pred_llm = data.get("structure_aisu_v7")
+            # pred_llm = data.get('structured_aisu')
             if isinstance(pred_llm, str):
                 struct_items = pred_llm.replace("<think>\n\n</think>\n\n", "")
                 struct_items = extract_json_list(struct_items)
@@ -73,8 +73,8 @@ def analyze_disease_distribution_aisu(file_path, aisu_label_path=None):
             # 过滤阳性：aisu 非空且不等于 "未见异常"
             positive_items = []
             for item in struct_items:
-                aisu = item['AISU'] if 'AISU' in item else item.get('aisu', '')
-                # aisu = item.get('AIU_AISU')
+                # aisu = item['AISU'] if 'AISU' in item else item.get('aisu', '')
+                aisu = item.get('AIU_AISU')
                 if aisu and aisu != NEG_FLAG:
                     positive_items.append(item)
 
@@ -85,10 +85,10 @@ def analyze_disease_distribution_aisu(file_path, aisu_label_path=None):
 
             # 阳性：统计完整 AIU_AISU key
             for item in positive_items:
-                aisu = item['AISU'] if 'AISU' in item else item.get('aisu', '')
-                aiu  = item.get('AIU', '') or item.get('aiu', '')
-                disease_name = f"{aiu}_{aisu}" if aiu else aisu
-                # disease_name = item.get('AIU_AISU')
+                # aisu = item['AISU'] if 'AISU' in item else item.get('aisu', '')
+                # aiu  = item.get('AIU', '') or item.get('aiu', '')
+                # disease_name = f"{aiu}_{aisu}" if aiu else aisu
+                disease_name = item.get('AIU_AISU')
                 disease_counts[disease_name] += 1
                 total_disease_instances += 1
 

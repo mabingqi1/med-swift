@@ -78,6 +78,12 @@ class MedQwen3_5TemplateHead(Qwen3_5Template):
             return tokens
 
 
+    def prepare_generate_kwargs(self, generate_kwargs: dict, *, model=None):
+        for name in ["data", "source"]:
+            if name in generate_kwargs:
+                generate_kwargs.pop(name)
+        return generate_kwargs
+
 # 注册颅脑模板 (Qwen3.5, thinking 关闭)
 register_template(QwenTemplateMeta(
     "med-Qwen3_5-head-standard",

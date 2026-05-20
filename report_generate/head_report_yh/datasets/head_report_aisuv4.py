@@ -80,6 +80,28 @@ register_dataset(
 )
 register_dataset(
     DatasetMeta(
+        dataset_name="HeadReport-AISU_labelv7-batch2_GOLD5.3k-train",
+        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/ch2-GOLD5.3k-AISU-label_v7-train.jsonl",
+        preprocess_func=MedAISUv4Preprocessor(),
+        loader=DatasetLoader,
+    )
+)
+register_dataset(
+    DatasetMeta(
+        dataset_name="HeadReport-AISU_labelv7-batch2_GOLD437-val",
+        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/ch2-GOLD437-AISU-label_v7-val.jsonl",
+        preprocess_func=MedAISUv4Preprocessor(),
+        loader=DatasetLoader,
+    )
+)
+
+
+"""
+sub aisu
+"""
+
+register_dataset(
+    DatasetMeta(
         dataset_name="HeadReport-AISU_labelv7-176k_sample8k-train",
         dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/sub_aisu_dataset/tt_ym176k-AISUv3_labelv7-FilterContrastAndCTA-train-sample8k.jsonl",
         preprocess_func=MedAISUv4Preprocessor(),

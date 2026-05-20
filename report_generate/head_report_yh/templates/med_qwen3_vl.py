@@ -74,4 +74,10 @@ class MedQwen3VLTemplate(Qwen3VLTemplate):
             return tokens
 
 
+    def prepare_generate_kwargs(self, generate_kwargs: dict, *, model=None):
+        for name in ["data", "source"]:
+            if name in generate_kwargs:
+                generate_kwargs.pop(name)
+        return generate_kwargs
+
 register_template(QwenTemplateMeta(template_type="med-Qwen3VL", template_cls=MedQwen3VLTemplate))
