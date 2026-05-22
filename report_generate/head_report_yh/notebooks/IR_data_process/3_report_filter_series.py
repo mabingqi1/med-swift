@@ -11,20 +11,20 @@ from pathlib import Path
 
 # ===== 配置 =====
 XLSX_PATH = [
-    "/yinghepool/mabingqi/med-swift/notebooks/IR_data_process/CT颅脑报告修改V.1.3（训练集）标注任务统计.xlsx",
+    "/yinghepool/mabingqi/med-projects/report_generate/head_report_yh/notebooks/IR_data_process/CT颅脑AIR测试集·天坛医院·260519.xlsx",
 ]
 DICOM_BASE = [
-    "/yinghepool/HT_data/iResearch/030-12/20260507181050/dicom"
+    "/yinghepool/HT_data/iResearch/030-14/20260519144748/dicom"
 ]
 API_URL = "http://172.16.2.88:30913/interface_head_ct/run_full"
-JSONL_PATH = "/yinghepool/mabingqi/med-swift/notebooks/IR_data_process/3_series_results_batch2_train2.jsonl"
+JSONL_PATH = "/yinghepool/mabingqi/med-projects/report_generate/head_report_yh/notebooks/IR_data_process/3_series_results_tiantan_test.jsonl"
 TIMEOUT = 300
 
 # ===== 读取 XLSX =====
 rows = []
 for xlsx_path in XLSX_PATH:
     # df = pd.read_excel(xlsx_path, sheet_name=1)[:2500]
-    df = pd.read_excel(xlsx_path, sheet_name=1)[2500:]
+    df = pd.read_excel(xlsx_path, sheet_name=0)
     for _, row in df.iterrows():
         rows.append(row.to_dict())
 print(f"共 {len(rows)} 条数据")

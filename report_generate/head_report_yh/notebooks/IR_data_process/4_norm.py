@@ -2,12 +2,12 @@ import json
 from pathlib import Path
 
 input_jsons = [
-    "/yinghepool/mabingqi/med-projects/report_generate/head_report_yh/notebooks/IR_data_process/3_series_results_batch2_test.jsonl"
+    "/yinghepool/mabingqi/med-projects/report_generate/head_report_yh/notebooks/IR_data_process/3_series_results_tiantan_test.jsonl"
 ]
-target_json = "/yinghepool/mabingqi/med-projects/report_generate/head_report_yh/notebooks/IR_data_process/1_report2aisu_v1.3_test.jsonl"
+target_json = "/yinghepool/mabingqi/med-projects/report_generate/head_report_yh/notebooks/IR_data_process/1_report2aisu_tiantan_test.jsonl"
 
-OUT_DIR = Path("/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0")
-out_merged = OUT_DIR / "ch2-GOLD5.3k-AISU-label_v7-val.jsonl"
+OUT_DIR = Path("/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/test_dataset")
+out_merged = OUT_DIR / "TEST-GoldTianTan_AISU_label_v7.jsonl"
 out_no_zst = f"./{out_merged.stem}_no_zst.jsonl"
 
 
@@ -20,18 +20,17 @@ def normalize_aisu_items(items):
     """把不同来源的结构化标注统一成目标格式 structure_aisu_v7"""
     normalized = []
     for entry in items or []:
-        aiu = entry.get("AIU", "")
-        aisu = entry.get("AISU", "")
-        diagnosed = entry.get("is_diagnosed")
+        diagnosed = entry.get("is_diagnosed", "")
         
-        if diagnosed == "True" or diagnosed == "是":
+        if diagnosed == True or diagnosed == "是":
             is_diagnosed = "True"
-        elif diagnosed == "False" or diagnosed == "否":
+        elif diagnosed == False or diagnosed == "否":
             is_diagnosed = "False"
         else: 
             is_diagnosed = ""
+        
         normalized.append({
-            "AIU_AISU": f"{aiu}_{aisu}" if aiu or aisu else entry.get("AIU_AISU", ""),
+            "AIU_AISU": entry.get("AIU_AISU", ""),
             "disease": entry.get("disease", ""),
             "description": entry.get("description", ""),
             "location": entry.get("location", ""),

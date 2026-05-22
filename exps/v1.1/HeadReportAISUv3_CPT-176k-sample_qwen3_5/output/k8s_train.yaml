@@ -1,6 +1,0 @@
-pod_name: mbq-headv7-aisuv3-176k-samplev2-cpt-qwem35--train
-gpu_name: "NVIDIA-H200"
-gpu_num: 8
-namespace: mlops 
-container_name: pytorch
-image_name: 172.16.2.121:30002/library/mmengine-base:0.14
