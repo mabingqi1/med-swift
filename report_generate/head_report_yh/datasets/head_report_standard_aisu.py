@@ -9,7 +9,7 @@ from swift.dataset import DatasetMeta, ResponsePreprocessor, register_dataset
 
 aisu_report = "structure_aisu_v7"
 image_name_aisu = "series_zst_path"
-aisu_label_path = '/yinghepool/luyan_mllm/aisu_extract/med-swift/med_swift/datasets/label唯一值列表_v7.txt'
+aisu_label_path = '/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/label_v7.txt'
 with open(aisu_label_path, "r", encoding="utf-8") as f:
     KEYWORDS = [line.strip() for line in f.readlines() if "无效" not in line]
 print(len(KEYWORDS), "个 AIU_AISU 标签已加载。")
