@@ -59,7 +59,7 @@ register_dataset(
 register_dataset(
     DatasetMeta(
         dataset_name="HeadReport-TEST-AISU-label_v7-GoldTianTan-710",
-        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/test_dataset/TEST-AISU-label_v7-GoldTianTan-710.jsonl",
+        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/test_dataset/TEST-AISU-label_v7-GoldTianTan-710-new_thick.jsonl",
         preprocess_func=MedAISUv4Preprocessor(),
         loader=DatasetLoader,
     )
