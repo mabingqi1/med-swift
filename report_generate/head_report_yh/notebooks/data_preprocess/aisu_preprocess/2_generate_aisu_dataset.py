@@ -1,6 +1,5 @@
 """
-将 ch1_GOLD4.8k-AISUv3_label_v7.jsonl 中的 pred_llm 字段
-转换为 structure_aisu_v7，并移除 pred_llm 后原路保存。
+将 pred_llm 字段转换为 structure_aisu_v7，并移除 pred_llm 后原路保存。
 
 pred_llm 格式：
   "<think>\n\n</think>\n\n[{\"disease\": ..., \"AIU_AISU\": \"脑组织病变_脑梗死（>1.5cm）\", ...}]"
