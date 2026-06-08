@@ -30,7 +30,7 @@ class ReportPerformanceComputorConfig:
     abnorm_list: List[str] = field(default_factory=lambda: copy.deepcopy(lines))
     # 字段名配置
     thinking: bool = False          # 是否包含 thinking 过程
-    gt_col: str = "sturcture_aisu"         # GT 来源变更为 aisu
+    gt_col: str = "structure_aisu_v7"         # GT 来源变更为 aisu
     pred_col: str = "pred_llm"          # Pred 来源
     report_col: str = "brain_report"    # 原始报告字段 (看你数据里是 report 还是 brain_report)
     case_name: str = "study_instance_uid" # 唯一ID (看你数据里是 series_uid 还是 study_uid)
@@ -45,8 +45,18 @@ class ReportPerformanceComputor:
 
     def _parse_aisu_label(self, gt_list: list) -> list:
         extracted = []
+        if not isinstance(gt_list, list):
+            return extracted
         for struc in gt_list:
+            if not isinstance(struc, dict):
+                continue
             aiu_aisu = struc.get("AIU_AISU", "").strip()
+            if not aiu_aisu:
+                aiu = str(struc.get("AIU", "")).strip()
+                aisu = str(struc.get("AISU", "")).strip()
+                if aiu and aisu:
+                    aiu_aisu = f"{aiu}_{aisu}"
+            aiu_aisu = self._normalize_aiu_aisu(aiu_aisu)
             if aiu_aisu in self.target_set:
                 extracted.append(aiu_aisu)
         return list(dict.fromkeys(extracted))
@@ -60,29 +70,10 @@ class ReportPerformanceComputor:
             return extracted
 
         if self.config.thinking:
+            text = re.sub(r"<think>.*?</think>", "", text, flags=re.DOTALL).strip()
             text = re.sub(r"#{@.*?#{@}", "", text, flags=re.DOTALL).strip()
 
-        candidates = [
-            text.strip(),
-            text.replace("\r", "").replace("\n", "").strip(),
-        ]
-
-        parsed = None
-        for candidate in candidates:
-            if not candidate:
-                continue
-
-            try:
-                parsed = ast.literal_eval(candidate)
-                break
-            except Exception:
-                pass
-
-            try:
-                parsed = json.loads(repair_json(candidate))
-                break
-            except Exception:
-                pass
+        parsed = self._parse_structured_text(text)
 
         if parsed is None:
             return extracted
@@ -109,6 +100,91 @@ class ReportPerformanceComputor:
                 extracted.append(aiu_aisu)
 
         return list(dict.fromkeys(extracted))
+
+    def _parse_structured_text(self, text: str):
+        """解析模型输出。
+
+        兼容三类常见格式：
+        1. 标准 JSON/Python list: [{...}, {...}]
+        2. 单个 JSON/Python dict: {...}
+        3. 多个 Python dict 以空行分隔: {...}\n\n{...}
+        """
+        text = text.replace("\r", "").strip()
+
+        # 当前 AISUv4 推理常见格式：多个 dict 文本用空行分隔。
+        # 必须优先于 json_repair 整段修复；否则 json_repair 可能把多个 dict
+        # 误修成一个对象，导致一整例预测只抽出 1 个标签。
+        parts = [x.strip() for x in re.split(r"\n\s*\n", text.replace("\r", "")) if x.strip()]
+        if len(parts) > 1:
+            parsed_items = []
+            for part in parts:
+                parsed = self._try_parse_one(part)
+                if isinstance(parsed, dict):
+                    parsed_items.append(parsed)
+                elif isinstance(parsed, list):
+                    parsed_items.extend([x for x in parsed if isinstance(x, dict)])
+            if parsed_items:
+                return parsed_items
+
+        # 兜底：从文本中抽取平衡的大括号块，避免某个坏块导致整行预测为空。
+        parsed_items = []
+        for block in self._iter_brace_blocks(text):
+            parsed = self._try_parse_one(block)
+            if isinstance(parsed, dict):
+                parsed_items.append(parsed)
+        if len(parsed_items) > 1:
+            return parsed_items
+
+        for candidate in [text]:
+            parsed = self._try_parse_one(candidate)
+            if parsed is not None:
+                return parsed
+
+        if parsed_items:
+            return parsed_items
+        return None
+
+    def _try_parse_one(self, candidate: str):
+        if not candidate:
+            return None
+        try:
+            return ast.literal_eval(candidate)
+        except Exception:
+            pass
+        try:
+            return json.loads(repair_json(candidate))
+        except Exception:
+            return None
+
+    def _iter_brace_blocks(self, text: str):
+        start = None
+        depth = 0
+        in_string = False
+        quote = ""
+        escape = False
+        for idx, ch in enumerate(text):
+            if in_string:
+                if escape:
+                    escape = False
+                elif ch == "\\":
+                    escape = True
+                elif ch == quote:
+                    in_string = False
+                continue
+            if ch in ("'", '"'):
+                in_string = True
+                quote = ch
+                continue
+            if ch == "{":
+                if depth == 0:
+                    start = idx
+                depth += 1
+            elif ch == "}":
+                if depth > 0:
+                    depth -= 1
+                    if depth == 0 and start is not None:
+                        yield text[start:idx + 1]
+                        start = None
 
     def process_row(self, row: dict):
         """处理单行数据，返回 {GT_col: 0/1, Pred_col: 0/1}"""
@@ -145,55 +221,49 @@ class ReportPerformanceComputor:
             
         return pd.DataFrame(infos_gt), pd.DataFrame(infos_pred)
 
-    # def save_bad_cases(self, df_gt: pd.DataFrame, df_pred: pd.DataFrame, raw_datas: List[dict], save_path: str):
-        # logger.info("正在分析 Bad Cases...")
-        # id_to_data_map = {str(d.get(self.config.case_name)): d for d in raw_datas}
-        
-        # # 确保索引类型一致
-        # df_gt["case"] = df_gt["case"].astype(str)
-        # df_pred["case"] = df_pred["case"].astype(str)
-        
-        # df_gt = df_gt.set_index("case")
-        # df_pred = df_pred.set_index("case")
-        
-        # common = df_gt.index.intersection(df_pred.index)
-        # bad_case_list = []
-        
-        # for name in self.config.abnorm_list:
-        #     # 误报 (FP)
-        #     fp_indices = common[(df_gt.loc[common, name] == 0) & (df_pred.loc[common, name] == 1)]
-        #     for case_id in fp_indices:
-        #         raw = id_to_data_map.get(case_id, {})
-        #         bad_case_list.append({
-        #             "case_id": case_id,
-        #             "disease": name,
-        #             "error_type": "FP_误报",
-        #             "gt_imp": raw.get(self.config.gt_col, ""), # 显示原始 GT 文本
-        #             "pred_full": raw.get(self.config.pred_col, ""), # 显示完整模型输出(含thinking)
-        #             "report": raw.get(self.config.report_col, "")
-        #         })
-                
-        #     # 漏报 (FN)
-        #     fn_indices = common[(df_gt.loc[common, name] == 1) & (df_pred.loc[common, name] == 0)]
-        #     for case_id in fn_indices:
-        #         raw = id_to_data_map.get(case_id, {})
-        #         bad_case_list.append({
-        #             "case_id": case_id,
-        #             "disease": name,
-        #             "error_type": "FN_漏报",
-        #             "gt_imp": raw.get(self.config.gt_col, ""),
-        #             "pred_full": raw.get(self.config.pred_col, ""),
-        #             "report": raw.get(self.config.report_col, "")
-        #         })
+    def save_bad_cases(self, df_gt: pd.DataFrame, df_pred: pd.DataFrame, raw_datas: List[dict], save_path: str):
+        logger.info("正在分析 Bad Cases...")
+        id_to_data_map = {str(d.get(self.config.case_name)): d for d in raw_datas}
 
-        # if self.config.bad_case_list:
-        #     df_bad = pd.DataFrame(bad_case_list)
-        #     # 排序优化阅读
-        #     df_bad = df_bad.sort_values(by=["disease", "error_type"])
-        #     df_bad.to_csv(save_path, index=False, encoding='utf-8-sig')
-        #     logger.info(f"Bad Cases 已保存: {save_path}")
-        # else:
-        #     logger.info("无 BadCase")
+        df_gt = df_gt.set_index("case") if "case" in df_gt.columns else df_gt
+        df_pred = df_pred.set_index("case") if "case" in df_pred.columns else df_pred
+        df_gt.index = df_gt.index.astype(str)
+        df_pred.index = df_pred.index.astype(str)
+
+        common = df_gt.index.intersection(df_pred.index)
+        bad_case_list = []
+
+        for name in self.config.abnorm_list:
+            fp_indices = common[(df_gt.loc[common, name] == 0) & (df_pred.loc[common, name] == 1)]
+            for case_id in fp_indices:
+                raw = id_to_data_map.get(str(case_id), {})
+                bad_case_list.append({
+                    "case_id": case_id,
+                    "disease": name,
+                    "error_type": "FP_误报",
+                    "gt": raw.get(self.config.gt_col, ""),
+                    "pred_full": raw.get(self.config.pred_col, ""),
+                    "report": raw.get(self.config.report_col, "")
+                })
+
+            fn_indices = common[(df_gt.loc[common, name] == 1) & (df_pred.loc[common, name] == 0)]
+            for case_id in fn_indices:
+                raw = id_to_data_map.get(str(case_id), {})
+                bad_case_list.append({
+                    "case_id": case_id,
+                    "disease": name,
+                    "error_type": "FN_漏报",
+                    "gt": raw.get(self.config.gt_col, ""),
+                    "pred_full": raw.get(self.config.pred_col, ""),
+                    "report": raw.get(self.config.report_col, "")
+                })
+
+        if bad_case_list:
+            df_bad = pd.DataFrame(bad_case_list).sort_values(by=["disease", "error_type", "case_id"])
+            df_bad.to_csv(save_path, index=False, encoding='utf-8-sig')
+            logger.info(f"Bad Cases 已保存: {save_path}")
+        else:
+            logger.info("无 BadCase")
 
     def compute_performance(self, df_gt: pd.DataFrame, df_pred: pd.DataFrame):
         # 核心计算逻辑保持不变

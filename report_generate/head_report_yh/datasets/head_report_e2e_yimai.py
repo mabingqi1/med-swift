@@ -26,35 +26,43 @@ class MedReportPreprocessor(ResponsePreprocessor):
         return ret
 
 
+# register_dataset(
+#     DatasetMeta(
+#         dataset_name="HeadReport-ym160k-train",
+#         dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/yimai/ym160k_Raw-aisuv4.3-train.jsonl",
+#         preprocess_func=MedReportPreprocessor(),
+#         load_function=partial(DatasetLoader.load, load_from_cache_file=False, remove_unused_columns=False)
+#     )
+# )
+# register_dataset(
+#     DatasetMeta(
+#         dataset_name="HeadReport-tt_ym7.5k-test",
+#         dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/yimai/tt_ym7.5k_Raw-aisuv4.3-test.jsonl",
+#         preprocess_func=MedReportPreprocessor(),
+#         load_function=partial(DatasetLoader.load, load_from_cache_file=False, remove_unused_columns=False)
+#     )
+# )
+# register_dataset(
+#     DatasetMeta(
+#         dataset_name="HeadReport-ym127k_v1-ImpressionOnly-train",
+#         dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/series_level/yimai/ym127k_v1_RAW-ImpressionOnly-train.jsonl",
+#         preprocess_func=MedReportPreprocessor(),
+#         load_function=partial(DatasetLoader.load, load_from_cache_file=False, remove_unused_columns=False)
+#     )
+# )
+# register_dataset(
+#     DatasetMeta(
+#         dataset_name="HeadReport-ym127k_v1-StructuredSeries-train",
+#         dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/series_level/yimai/ym127k_v1_RAW-StructuredSeries-train.jsonl",
+#         preprocess_func=MedReportPreprocessor(),
+#         load_function=partial(DatasetLoader.load, load_from_cache_file=False, remove_unused_columns=False)
+#     )
+# )
 register_dataset(
     DatasetMeta(
-        dataset_name="HeadReport-ym160k-train",
-        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/yimai/ym160k_Raw-aisuv4.3-train.jsonl",
+        dataset_name="HeadReport-VAL-AISU_label_v7-B1-YiMai-1.8k",
+        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/VAL-AISU_label_v7-B1-YiMai-1.8k.jsonl",
         preprocess_func=MedReportPreprocessor(),
-        load_function=partial(DatasetLoader.load, load_from_cache_file=False, remove_unused_columns=False)
-    )
-)
-register_dataset(
-    DatasetMeta(
-        dataset_name="HeadReport-tt_ym7.5k-test",
-        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/yimai/tt_ym7.5k_Raw-aisuv4.3-test.jsonl",
-        preprocess_func=MedReportPreprocessor(),
-        load_function=partial(DatasetLoader.load, load_from_cache_file=False, remove_unused_columns=False)
-    )
-)
-register_dataset(
-    DatasetMeta(
-        dataset_name="HeadReport-ym127k_v1-ImpressionOnly-train",
-        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/series_level/yimai/ym127k_v1_RAW-ImpressionOnly-train.jsonl",
-        preprocess_func=MedReportPreprocessor(),
-        load_function=partial(DatasetLoader.load, load_from_cache_file=False, remove_unused_columns=False)
-    )
-)
-register_dataset(
-    DatasetMeta(
-        dataset_name="HeadReport-ym127k_v1-StructuredSeries-train",
-        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/series_level/yimai/ym127k_v1_RAW-StructuredSeries-train.jsonl",
-        preprocess_func=MedReportPreprocessor(),
-        load_function=partial(DatasetLoader.load, load_from_cache_file=False, remove_unused_columns=False)
+        loader=DatasetLoader,
     )
 )
