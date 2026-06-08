@@ -23,7 +23,7 @@ class MedAISUv4Preprocessor(ResponsePreprocessor):
         return "\n\n".join(lines)
 
     def preprocess(self, row: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-        path_image = row[image_name_aisu]
+        path_image = row[image_name_aisu] if image_name_aisu in row else row['zst_path']
         aisu_text = row[aisu_report] if aisu_report in row else row["structured_aisu"]
         content = self._format_output(aisu_text)
         aisu_list_str = ",".join(KEYWORDS)
@@ -75,6 +75,14 @@ register_dataset(
         loader=DatasetLoader,
     )   
 )
+register_dataset(
+    DatasetMeta(
+        dataset_name="TRAIN-CPT-AISU_labelv7-TianTan-79k",
+        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/TRAIN-CPT-AISU_labelv7-TianTan-79k.jsonl",
+        preprocess_func=MedAISUv4Preprocessor(),
+        loader=DatasetLoader,
+    )   
+)
 """
 SFT Dataset
 """
@@ -106,6 +114,14 @@ register_dataset(
     DatasetMeta(
         dataset_name="HeadReport-VAL-AISU_label_v7-B2-YiMai-437",
         dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/VAL-AISU_label_v7-B2-YiMai-437.jsonl",
+        preprocess_func=MedAISUv4Preprocessor(),
+        loader=DatasetLoader,
+    )
+)
+register_dataset(
+    DatasetMeta(
+        dataset_name="HeadReport-VAL-AISU_label_v7-B3-YiMai_Fracture-1.4k",
+        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/TRAIN-AISU_label_v7-B3-YiMai_Fracture-1.4k.jsonl",
         preprocess_func=MedAISUv4Preprocessor(),
         loader=DatasetLoader,
     )

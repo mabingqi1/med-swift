@@ -46,7 +46,7 @@ class ReportPerformanceComputor:
     def _parse_aisu_label(self, gt_list: list) -> list:
         extracted = []
         for struc in gt_list:
-            aiu_aisu = struc.get("AIU_AISU", "").strip() if "AIU_AISU" in struc else (struc.get("AIU", "").strip() + "_" + struc.get("AISU", "").strip())
+            aiu_aisu = struc.get("AIU_AISU", "").strip()
             if aiu_aisu in self.target_set:
                 extracted.append(aiu_aisu)
         return list(dict.fromkeys(extracted))

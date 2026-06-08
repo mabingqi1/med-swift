@@ -1,13 +1,14 @@
 import json
 from pathlib import Path
+import re
 
 input_jsons = [
-    "/yinghepool/mabingqi/med-projects/report_generate/head_report_yh/notebooks/IR_data_process/3_series_results_tiantan_test.jsonl"
+    "/yinghepool/mabingqi/med-projects/report_generate/head_report_yh/notebooks/IR_data_process/3_series_results_batch3_fracture_train.jsonl"
 ]
-target_json = "/yinghepool/mabingqi/med-projects/report_generate/head_report_yh/notebooks/IR_data_process/1_report2aisu_tiantan_test.jsonl"
+target_json = "/yinghepool/mabingqi/med-projects/report_generate/head_report_yh/notebooks/IR_data_process/1_report2aisu_batch3_fracture_train.jsonl"
 
-OUT_DIR = Path("/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/test_dataset")
-out_merged = OUT_DIR / "TEST-GoldTianTan_AISU_label_v7.jsonl"
+OUT_DIR = Path("/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0")
+out_merged = OUT_DIR / "TRAIN-AISU_label_v7-B3-YiMai_Fracture-1.7k.jsonl"
 out_no_zst = f"./{out_merged.stem}_no_zst.jsonl"
 
 
@@ -16,21 +17,52 @@ def read_jsonl(path):
         return [json.loads(line) for line in f if line.strip()]
 
 
-def normalize_aisu_items(items):
+def extract_findings_text(brain_report: str) -> str:
+    """从 brain_report 中提取 Findings 段落。"""
+    if not isinstance(brain_report, str):
+        return ""
+    match = re.search(
+        r"Findings\s*:\s*(.*?)(?:\s*Impressions\s*:|$)",
+        brain_report,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+    if not match:
+        return ""
+    findings = match.group(1).strip()
+    return re.sub(r"\s+", "", findings)
+
+
+def build_normal_structure(brain_report: str) -> dict:
+    return {
+        "AIU_AISU": "未见异常",
+        "disease": "",
+        "location": "颅脑",
+        "description": extract_findings_text(brain_report),
+        "is_diagnosed": "true",
+    }
+
+
+def normalize_aisu_items(struc_items, brain_report: str = ""):
     """把不同来源的结构化标注统一成目标格式 structure_aisu_v7"""
+    if not struc_items:
+        return [build_normal_structure(brain_report)]
+    
     normalized = []
-    for entry in items or []:
+    for entry in struc_items:
         diagnosed = entry.get("is_diagnosed", "")
         
-        if diagnosed == True or diagnosed == "是":
+        if diagnosed is True or diagnosed in ("是", "True", "true"):
             is_diagnosed = "True"
-        elif diagnosed == False or diagnosed == "否":
+        elif diagnosed is False or diagnosed in ("否", "False", "false"):
             is_diagnosed = "False"
-        else: 
+        else:
             is_diagnosed = ""
         
+        aiu = entry.get("AIU", "").strip()
+        aisu = entry.get("AISU", "").strip()
+        aiu_aisu = entry.get("AIU_AISU") or (f"{aiu}_{aisu}" if aiu and aisu else (aiu or aisu))
         normalized.append({
-            "AIU_AISU": entry.get("AIU_AISU", ""),
+            "AIU_AISU": aiu_aisu,
             "disease": entry.get("disease", ""),
             "description": entry.get("description", ""),
             "location": entry.get("location", ""),
@@ -52,21 +84,24 @@ def build_brain_report(record):
 def pipeline_item_to_record(item):
     """将 pipeline 输出格式统一转为目标格式"""
     result = item.get("result") or {}
+    brain_report = build_brain_report(item)
     return {
         "study_instance_uid": item.get("study_instance_uid", ""),
-        "brain_report": build_brain_report(item),
-        "structure_aisu_v7": normalize_aisu_items(result.get("structured_part_report")),
+        "brain_report": brain_report,
+        "structure_aisu_v7": normalize_aisu_items(result.get("structured_part_report"), brain_report),
         "series_zst_path": result.get("path_zst") or result.get("series_zst_path", ""),
     }
 
 
 def target_item_to_record(item):
     """将 target_json 中现有记录统一转为目标格式"""
+    brain_report = build_brain_report(item)
     return {
         "study_instance_uid": item.get("study_instance_uid", ""),
-        "brain_report": build_brain_report(item),
+        "brain_report": brain_report,
         "structure_aisu_v7": normalize_aisu_items(
-            item.get("structure_aisu_v7") or item.get("structured_aisu")
+            item.get("structure_aisu_v7") or item.get("structured_aisu"),
+            brain_report,
         ),
         "series_zst_path": item.get("series_zst_path", ""),
     }

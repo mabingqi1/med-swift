@@ -28,11 +28,27 @@ for xlsx_path in XLSX_PATH:
         rows.append(row.to_dict())
 print(f"共 {len(rows)} 条数据")
 
+# ===== 加载已处理的 check_id（断点续传）=====
+done_ids = set()
+if os.path.exists(JSONL_PATH):
+    with open(JSONL_PATH, "r", encoding="utf-8") as _f:
+        for _line in _f:
+            try:
+                _rec = json.loads(_line)
+                if "study_instance_uid" in _rec:
+                    done_ids.add(str(_rec["study_instance_uid"]))
+            except Exception:
+                pass
+print(f"已处理 {len(done_ids)} 条，跳过重复")
+
 # ===== 批量处理 =====
-with open(JSONL_PATH, "w", encoding="utf-8") as jsonl_f:
+with open(JSONL_PATH, "a", encoding="utf-8") as jsonl_f:
     for i, row in enumerate(rows):
         check_id = row["病例编号"]
         study_uid = row["StudyInstanceUID"]
+        if str(study_uid) in done_ids:
+            print(f"[{i+1}/{len(rows)}] SKIP {check_id}: 已处理")
+            continue
         report_wys = row["影像所见（修改后）"]
         report_wyg = row["影像诊断（修改后）"]
 

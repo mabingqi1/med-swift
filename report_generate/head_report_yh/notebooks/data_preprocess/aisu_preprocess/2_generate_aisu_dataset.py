@@ -15,9 +15,8 @@ import json
 import os
 import re
 
-FILE_PATH = '/yinghepool/luyan_mllm/aisu_extract/med-swift/med_projects/llm_brain_v3/inference/GOLD176k/infer_results-checkpoint-355.jsonl'
-# OUTPUT_PATH = "/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/VAL-AISU_label_v7-B2-YiMai-437.jsonl"
-OUTPUT_PATH = "/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/TRAIN-CPT-AISU_labelv7-TianTan_YiMai-176k.jsonl"
+FILE_PATH = '/yinghepool/mabingqi/med-projects/report_generate/head_report_yh/notebooks/data_preprocess/aisu_preprocess/aisu_tmp_result.jsonl'
+OUTPUT_PATH = "/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/TRAIN-CPT-AISU_labelv7-TianTan-79k.jsonl"
 THINK_PREFIX = "<think>\n\n</think>\n\n"
 
 
@@ -39,13 +38,13 @@ def extract_findings_text(brain_report: str) -> str:
 
 
 def build_normal_structure(brain_report: str) -> list:
-    return [{
+    return {
         "AIU_AISU": "未见异常",
         "disease": "",
-        "location": "",
+        "location": "颅脑",
         "description": extract_findings_text(brain_report),
-        "is_diagnosed": ""
-    }]
+        "is_diagnosed": "true",
+    }
 
 
 def pred_llm_to_structure(pred_llm: str, brain_report: str = "") -> list:
@@ -106,18 +105,52 @@ def filter_existing_structure(items: list, brain_report: str) -> list:
     return filtered
 
 
+def structured_disease_to_structure(items: list, brain_report: str = "") -> list:
+    """将 report_splitter API 返回的 structured_disease_AIU_AISU 列表转为 structure_aisu_v7 格式。
+    API 格式: [{"AIU": ..., "AISU": ..., "disease": ..., "location": ..., "description": ..., "prob": ...}]
+    """
+    if not isinstance(items, list) or not items:
+        return build_normal_structure(brain_report)
+    filtered = [
+        item for item in items
+        if "无效" not in f"{item.get('AIU', '')}_{item.get('AISU', '')}"
+    ]
+    if not filtered:
+        return build_normal_structure(brain_report)
+    result = []
+    for item in filtered:
+        aiu = item.get("AIU", "").strip()
+        aisu = item.get("AISU", "").strip()
+        aiu_aisu = f"{aiu}_{aisu}" if aiu and aisu else (aiu or aisu)
+        result.append({
+            "AIU_AISU": aiu_aisu,
+            "disease": item.get("disease", ""),
+            "location": item.get("location", ""),
+            "description": item.get("description", ""),
+            "is_diagnosed": "True" if item.get("prob", 0) >= 0.5 else "False",
+        })
+    return result
+
+
 def normalize_entry(entry: dict) -> dict:
-    pred_llm = entry.get("pred_llm")
-    new_entry = {k: v for k, v in entry.items() if k != "pred_llm"}
-    if pred_llm is not None:
+    brain_report = entry.get("brain_report", "")
+    # 移除原始字段，统一输出 structure_aisu_v7
+    new_entry = {k: v for k, v in entry.items()
+                 if k not in ("pred_llm", "structured_disease_AIU_AISU")}
+
+    if "pred_llm" in entry and isinstance(entry["pred_llm"], str):
+        # pred_llm 是模型输出的字符串格式
         new_entry["structure_aisu_v7"] = pred_llm_to_structure(
-            pred_llm,
-            brain_report=entry.get("brain_report", ""),
+            entry["pred_llm"], brain_report=brain_report
+        )
+    elif "structured_disease_AIU_AISU" in entry and isinstance(entry["structured_disease_AIU_AISU"], list):
+        # structured_disease_AIU_AISU 是 report_splitter API 返回的列表
+        new_entry["structure_aisu_v7"] = structured_disease_to_structure(
+            entry["structured_disease_AIU_AISU"], brain_report=brain_report
         )
     elif "structure_aisu_v7" in new_entry:
         new_entry["structure_aisu_v7"] = filter_existing_structure(
-            new_entry["structure_aisu_v7"],
-            brain_report=entry.get("brain_report", ""),
+            new_entry["structure_aisu_v7"], brain_report=brain_report
         )
     return new_entry
 
@@ -135,8 +168,9 @@ def main():
                 continue
             entries.append(json.loads(line))
 
-    converted = sum(1 for e in entries if "pred_llm" in e)
-    print(f"共读取 {len(entries)} 条，其中含 pred_llm 需转换: {converted} 条")
+    converted_pred = sum(1 for e in entries if "pred_llm" in e)
+    converted_api  = sum(1 for e in entries if "structured_disease_AIU_AISU" in e)
+    print(f"共读取 {len(entries)} 条，pred_llm: {converted_pred} 条，structured_disease_AIU_AISU: {converted_api} 条")
 
     normalized = [normalize_entry(e) for e in entries]
 
