@@ -38,13 +38,13 @@ def extract_findings_text(brain_report: str) -> str:
 
 
 def build_normal_structure(brain_report: str) -> list:
-    return {
+    return [{
         "AIU_AISU": "未见异常",
         "disease": "",
         "location": "颅脑",
         "description": extract_findings_text(brain_report),
         "is_diagnosed": "true",
-    }
+    }]
 
 
 def pred_llm_to_structure(pred_llm: str, brain_report: str = "") -> list:
@@ -137,17 +137,17 @@ def normalize_entry(entry: dict) -> dict:
     # 移除原始字段，统一输出 structure_aisu_v7
     new_entry = {k: v for k, v in entry.items()
                  if k not in ("pred_llm", "structured_disease_AIU_AISU")}
-
+    # 本地报告拆解模型拆解返回的是 pred_llm，字符串格式 
     if "pred_llm" in entry and isinstance(entry["pred_llm"], str):
-        # pred_llm 是模型输出的字符串格式
         new_entry["structure_aisu_v7"] = pred_llm_to_structure(
             entry["pred_llm"], brain_report=brain_report
         )
+    # 线上拆解模型 report_splitter API 返回的 structured_disease_AIU_AISU 列表
     elif "structured_disease_AIU_AISU" in entry and isinstance(entry["structured_disease_AIU_AISU"], list):
-        # structured_disease_AIU_AISU 是 report_splitter API 返回的列表
         new_entry["structure_aisu_v7"] = structured_disease_to_structure(
             entry["structured_disease_AIU_AISU"], brain_report=brain_report
         )
+    # 对已生成的内容进行修正
     elif "structure_aisu_v7" in new_entry:
         new_entry["structure_aisu_v7"] = filter_existing_structure(
             new_entry["structure_aisu_v7"], brain_report=brain_report

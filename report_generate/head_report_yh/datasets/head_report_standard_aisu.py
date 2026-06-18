@@ -96,24 +96,32 @@ register_dataset(
 )
 register_dataset(
     DatasetMeta(
-        dataset_name="HeadReport-TRAIN-AISU_label_v7-B1-YiMai-3k",
-        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/TRAIN-AISU_label_v7-B1-YiMai-3k.jsonl",
+        dataset_name="HeadReport-VAL-AISU_label_v7-B1-YiMai-1.8k-v2",
+        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/VAL-AISU_label_v7-B1-YiMai-1.8k-v2.jsonl",
         preprocess_func=MedAISUv4Preprocessor(),
         loader=DatasetLoader,
     )
 )
 register_dataset(
     DatasetMeta(
-        dataset_name="HeadReport-TRAIN-AISU_label_v7-B2-YiMai-4.9k",
-        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/TRAIN-AISU_label_v7-B2-YiMai-4.9k.jsonl",
+        dataset_name="HeadReport-TRAIN-AISU_label_v7-B1-YiMai-3k-v2",
+        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/TRAIN-AISU_label_v7-B1-YiMai-3k-v2.jsonl",
         preprocess_func=MedAISUv4Preprocessor(),
         loader=DatasetLoader,
     )
 )
 register_dataset(
     DatasetMeta(
-        dataset_name="HeadReport-VAL-AISU_label_v7-B2-YiMai-437",
-        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/VAL-AISU_label_v7-B2-YiMai-437.jsonl",
+        dataset_name="HeadReport-TRAIN-AISU_label_v7-B2-YiMai-4.9k-v2",
+        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/TRAIN-AISU_label_v7-B2-YiMai-4.9k-v2.jsonl",
+        preprocess_func=MedAISUv4Preprocessor(),
+        loader=DatasetLoader,
+    )
+)
+register_dataset(
+    DatasetMeta(
+        dataset_name="HeadReport-VAL-AISU_label_v7-B2-YiMai-437-v2",
+        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/VAL-AISU_label_v7-B2-YiMai-437-v2.jsonl",
         preprocess_func=MedAISUv4Preprocessor(),
         loader=DatasetLoader,
     )

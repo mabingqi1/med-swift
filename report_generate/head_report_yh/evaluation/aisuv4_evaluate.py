@@ -2,6 +2,7 @@ import os
 import re
 import json
 import ast
+from collections import Counter
 from dataclasses import dataclass, field
 from typing import List, Dict, Any, Union
 from concurrent.futures import ThreadPoolExecutor
@@ -43,8 +44,8 @@ class ReportPerformanceComputor:
         self.config = config
         self.target_set = set(self.config.abnorm_list)
 
-    def _parse_aisu_label(self, gt_list: list) -> list:
-        extracted = []
+    def _parse_aisu_label(self, gt_list: list) -> Counter:
+        extracted = Counter()
         if not isinstance(gt_list, list):
             return extracted
         for struc in gt_list:
@@ -58,14 +59,14 @@ class ReportPerformanceComputor:
                     aiu_aisu = f"{aiu}_{aisu}"
             aiu_aisu = self._normalize_aiu_aisu(aiu_aisu)
             if aiu_aisu in self.target_set:
-                extracted.append(aiu_aisu)
-        return list(dict.fromkeys(extracted))
+                extracted[aiu_aisu] += 1
+        return extracted
 
     def _normalize_aiu_aisu(self, value: Any) -> str:
         return re.sub(r"\s+", "", str(value or "").strip())
 
-    def _parse_llm_answer(self, text: str) -> list:
-        extracted = []
+    def _parse_llm_answer(self, text: str) -> Counter:
+        extracted = Counter()
         if not isinstance(text, str) or not text.strip():
             return extracted
 
@@ -97,9 +98,9 @@ class ReportPerformanceComputor:
 
             aiu_aisu = self._normalize_aiu_aisu(aiu_aisu)
             if aiu_aisu in self.target_set:
-                extracted.append(aiu_aisu)
+                extracted[aiu_aisu] += 1
 
-        return list(dict.fromkeys(extracted))
+        return extracted
 
     def _parse_structured_text(self, text: str):
         """解析模型输出。
@@ -187,7 +188,7 @@ class ReportPerformanceComputor:
                         start = None
 
     def process_row(self, row: dict):
-        """处理单行数据，返回 {GT_col: 0/1, Pred_col: 0/1}"""
+        """处理单行数据，返回 {GT_col: count, Pred_col: count}"""
         case_id = row.get(self.config.case_name, "unknown")
         
         # 1. 提取 GT
@@ -202,8 +203,8 @@ class ReportPerformanceComputor:
         res_pred = {"case": case_id}
         
         for name in self.config.abnorm_list:
-            res_gt[name] = 1 if name in gt_labels else 0
-            res_pred[name] = 1 if name in pred_labels else 0
+            res_gt[name] = int(gt_labels.get(name, 0))
+            res_pred[name] = int(pred_labels.get(name, 0))
             
         return res_gt, res_pred
 
@@ -234,7 +235,7 @@ class ReportPerformanceComputor:
         bad_case_list = []
 
         for name in self.config.abnorm_list:
-            fp_indices = common[(df_gt.loc[common, name] == 0) & (df_pred.loc[common, name] == 1)]
+            fp_indices = common[df_pred.loc[common, name] > df_gt.loc[common, name]]
             for case_id in fp_indices:
                 raw = id_to_data_map.get(str(case_id), {})
                 bad_case_list.append({
@@ -246,7 +247,7 @@ class ReportPerformanceComputor:
                     "report": raw.get(self.config.report_col, "")
                 })
 
-            fn_indices = common[(df_gt.loc[common, name] == 1) & (df_pred.loc[common, name] == 0)]
+            fn_indices = common[df_gt.loc[common, name] > df_pred.loc[common, name]]
             for case_id in fn_indices:
                 raw = id_to_data_map.get(str(case_id), {})
                 bad_case_list.append({
@@ -266,7 +267,7 @@ class ReportPerformanceComputor:
             logger.info("无 BadCase")
 
     def compute_performance(self, df_gt: pd.DataFrame, df_pred: pd.DataFrame):
-        # 核心计算逻辑保持不变
+        # 重复 AIU_AISU 按出现次数计算。
         df_gt = df_gt.set_index("case") if "case" in df_gt.columns else df_gt
         df_pred = df_pred.set_index("case") if "case" in df_pred.columns else df_pred
         
@@ -280,10 +281,15 @@ class ReportPerformanceComputor:
             curr_gt = df_gt.loc[common, name].values
             curr_pred = df_pred.loc[common, name].values
             
-            tp = ((curr_gt == 1) & (curr_pred == 1)).sum()
-            tn = ((curr_gt == 0) & (curr_pred == 0)).sum()
-            fp = ((curr_gt == 0) & (curr_pred == 1)).sum()
-            fn = ((curr_gt == 1) & (curr_pred == 0)).sum()
+            tp = 0
+            fp = 0
+            fn = 0
+            for gt_count, pred_count in zip(curr_gt, curr_pred):
+                gt_count = int(gt_count)
+                pred_count = int(pred_count)
+                tp += min(gt_count, pred_count)
+                fp += max(pred_count - gt_count, 0)
+                fn += max(gt_count - pred_count, 0)
             
             recall = round(tp / (tp + fn + 1e-9), 4)
             precision = round(tp / (tp + fp + 1e-9), 4)

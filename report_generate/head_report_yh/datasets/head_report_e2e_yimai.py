@@ -60,6 +60,30 @@ class MedReportPreprocessor(ResponsePreprocessor):
 # )
 register_dataset(
     DatasetMeta(
+        dataset_name="TRAIN-CPT-AISU_labelv7-TianTan_YiMai-176k",
+        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/TRAIN-CPT-AISU_labelv7-TianTan_YiMai-176k.jsonl",
+        preprocess_func=MedReportPreprocessor(),
+        loader=DatasetLoader,
+    )   
+)
+register_dataset(
+    DatasetMeta(
+        dataset_name="HeadReport-TRAIN-AISU_label_v7-B1-YiMai-3k",
+        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/TRAIN-AISU_label_v7-B1-YiMai-3k.jsonl",
+        preprocess_func=MedReportPreprocessor(),
+        loader=DatasetLoader,
+    )
+)
+register_dataset(
+    DatasetMeta(
+        dataset_name="HeadReport-TRAIN-AISU_label_v7-B2-YiMai-4.9k",
+        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/TRAIN-AISU_label_v7-B2-YiMai-4.9k.jsonl",
+        preprocess_func=MedReportPreprocessor(),
+        loader=DatasetLoader,
+    )
+)
+register_dataset(
+    DatasetMeta(
         dataset_name="HeadReport-VAL-AISU_label_v7-B1-YiMai-1.8k",
         dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/VAL-AISU_label_v7-B1-YiMai-1.8k.jsonl",
         preprocess_func=MedReportPreprocessor(),

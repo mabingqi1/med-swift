@@ -34,10 +34,10 @@ def get_min_frequency_label(aisu_labels, label_counts):
             min_label = label
     return min_label, min_count
 
-def sample_data(data, label_counts, max_samples=1000):
+def sample_data(data, label_counts, max_samples=500):
     """
     按照最少标签优先的策略采样数据
-    优先保证低于1000例的标签全部提取，高于1000例的标签至少取1000例（可以超过）
+    优先保证低于500例的标签全部提取，高于500例的标签至少取500例（可以超过）
     """
     # 为每个样本计算其最低频率标签
     samples_with_priority = []
@@ -60,12 +60,12 @@ def sample_data(data, label_counts, max_samples=1000):
         for label in aisu_labels:
             original_count = label_counts[label]
             if original_count < max_samples:
-                # 对于小于1000例的标签，必须全部提取
+                # 对于小于500例的标签，必须全部提取
                 if label_sampled_counts[label] < original_count:
                     has_small_label_need_more = True
                     break
         
-        # 如果有小于1000例的标签还需要样本，直接添加
+        # 如果有小于500例的标签还需要样本，直接添加
         if has_small_label_need_more:
             sampled_data.append(item)
             for label in aisu_labels:
@@ -92,12 +92,12 @@ def save_jsonl(data, output_path):
             f.write(json.dumps(item, ensure_ascii=False) + '\n')
 
 def main():
-    input_file = '/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/tt_ym176k-AISUv3_labelv7-FilterContrastAndCTA-train.jsonl'
-    output_file = '/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/sub_aisu_dataset/tt_ym176k-AISUv3_labelv7-FilterContrastAndCTA-train-sample1k_pos.jsonl'
+    input_file = '/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/TRAIN-CPT-AISU_labelv7-TianTan-79k.jsonl'
+    output_file = '/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/sub_aisu_dataset/tt79k-AISU_labelv7-train-sample1000_pos.jsonl'
     
     # 定义阴性样本与采样后阳性样本的比例 (例如 0.5 表示 2阳:1阴)
     NEGATIVE_RATIO = 0.0
-    MAX_SAMPLES_PER_CLASS = 1000 
+    MAX_SAMPLES_PER_CLASS = 00 
 
     print("加载数据...")
     data = load_jsonl(input_file)
