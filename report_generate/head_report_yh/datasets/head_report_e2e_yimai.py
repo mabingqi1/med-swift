@@ -90,3 +90,11 @@ register_dataset(
         loader=DatasetLoader,
     )
 )
+register_dataset(
+    DatasetMeta(
+        dataset_name="HeadReport-TEST-AISU-label_v7-GoldYiMai-541",
+        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/test_dataset/TEST-AISU-label_v7-GoldYiMai-541.jsonl",
+        preprocess_func=MedReportPreprocessor(),
+        loader=DatasetLoader,
+    )
+)

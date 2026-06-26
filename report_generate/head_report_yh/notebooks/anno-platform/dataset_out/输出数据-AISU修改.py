@@ -10,9 +10,15 @@ import json
 import re
 import glob
 
-ROOT_DIR = "/yinghepool/mm-data/anno-platform/datas/CT-Head-report-auto-anno-1.2w-modified_report"
+ROOT_DIR = "/yinghepool/mm-data/anno-platform/datas/CT-Head-report-auto-anno-1w-20260610"
 JSONL_DIR = "/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0"
+# CPT_SOURCE_FILES = [
+#     "TRAIN-CPT-AISU_labelv7-TianTan-79k.jsonl",
+# ]
 
+# True: v2 文件保留源 jsonl 全量记录，并替换其中修改过的记录。
+# False: v2 文件只保存本次匹配到并修改过的记录。
+SAVE_ALL_ITEMS_TO_V2 = True
 
 def iter_source_jsonl_files(jsonl_dir: str) -> list:
     files = []
@@ -22,6 +28,10 @@ def iter_source_jsonl_files(jsonl_dir: str) -> list:
             if fpath.endswith("-v2.jsonl"):
                 continue
             files.append(fpath)
+    # for filename in CPT_SOURCE_FILES:
+    #     fpath = os.path.join(jsonl_dir, filename)
+    #     if os.path.exists(fpath) and not fpath.endswith("-v2.jsonl"):
+    #         files.append(fpath)
     return files
 
 
@@ -49,7 +59,7 @@ def build_v2_jsonl_path(jsonl_path: str) -> str:
     return jsonl_path + "v2"
 
 
-def save_v2_jsonl_files(jsonl_dir: str, updated_results: list) -> None:
+def save_v2_jsonl_files(jsonl_dir: str, updated_results: list, save_all_items: bool = True) -> None:
     updated_by_uid = {
         item["study_instance_uid"]: item
         for item in updated_results
@@ -71,7 +81,9 @@ def save_v2_jsonl_files(jsonl_dir: str, updated_results: list) -> None:
                 if uid in updated_by_uid:
                     record = updated_by_uid[uid]
                     replaced += 1
-                output_lines.append(json.dumps(record, ensure_ascii=False) + "\n")
+                    output_lines.append(json.dumps(record, ensure_ascii=False) + "\n")
+                elif save_all_items:
+                    output_lines.append(json.dumps(record, ensure_ascii=False) + "\n")
 
         if replaced == 0:
             print(f"[SKIP] {os.path.basename(src_path)} 无替换，跳过生成 v2")
@@ -79,7 +91,11 @@ def save_v2_jsonl_files(jsonl_dir: str, updated_results: list) -> None:
 
         with open(dst_path, "w", encoding="utf-8") as dst:
             dst.writelines(output_lines)
-        print(f"[SAVE] {os.path.basename(dst_path)} 已保存，替换 {replaced}/{total} 条")
+        save_mode = "全量" if save_all_items else "仅修改项"
+        print(
+            f"[SAVE] {os.path.basename(dst_path)} 已保存({save_mode})，"
+            f"替换 {replaced}/{total} 条，写入 {len(output_lines)} 条"
+        )
 
 
 def has_chinese(s: str) -> bool:
@@ -222,7 +238,7 @@ def main():
 
     print(f"\n[Step4] JSONL 匹配完成：{matched}/{len(all_results)} 条匹配成功")
 
-    save_v2_jsonl_files(JSONL_DIR, all_results)
+    save_v2_jsonl_files(JSONL_DIR, all_results, save_all_items=SAVE_ALL_ITEMS_TO_V2)
 
     print(f"\n\n{'='*60}")
     print(f"共处理 {len(all_results)} 个 series")

@@ -19,11 +19,15 @@ class MedAISUv4Preprocessor(ResponsePreprocessor):
     def _format_output(self, items: List[Dict[str, Any]]) -> str:
         lines = []
         for it in items:
+            it['AIU_AISU'] = it['AIU_AISU'].replace('(非明确)', '')
             lines.append(str(it))
         return "\n\n".join(lines)
 
+    def _get_image_path(self, row: Dict[str, Any]) -> str:
+        return row.get(image_name_aisu) or row["zst_path"]
+
     def preprocess(self, row: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-        path_image = row[image_name_aisu] if image_name_aisu in row else row['zst_path']
+        path_image = self._get_image_path(row)
         aisu_text = row[aisu_report] if aisu_report in row else row["structured_aisu"]
         content = self._format_output(aisu_text)
         aisu_list_str = ",".join(KEYWORDS)
@@ -52,6 +56,14 @@ register_dataset(
     DatasetMeta(
         dataset_name="HeadReport-TEST-AISU-label_v7-GoldYiMai-541",
         dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/test_dataset/TEST-AISU-label_v7-GoldYiMai-541.jsonl",
+        preprocess_func=MedAISUv4Preprocessor(),
+        loader=DatasetLoader,
+    )
+)
+register_dataset(
+    DatasetMeta(
+        dataset_name="HeadReport-TEST-AISU-label_v7-GoldYiMai-541-v2",
+        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/test_dataset/TEST-AISU-label_v7-GoldYiMai-541-v2.jsonl",
         preprocess_func=MedAISUv4Preprocessor(),
         loader=DatasetLoader,
     )
@@ -128,8 +140,16 @@ register_dataset(
 )
 register_dataset(
     DatasetMeta(
-        dataset_name="HeadReport-VAL-AISU_label_v7-B3-YiMai_Fracture-1.4k",
+        dataset_name="HeadReport-TRAIN-AISU_label_v7-B3-YiMai_Fracture-1.4k",
         dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/TRAIN-AISU_label_v7-B3-YiMai_Fracture-1.4k.jsonl",
+        preprocess_func=MedAISUv4Preprocessor(),
+        loader=DatasetLoader,
+    )
+)
+register_dataset(
+    DatasetMeta(
+        dataset_name="HeadReport-TRAIN-AISU_label_v7-B4-TianTan-10k",
+        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/TRAIN-CPT-AISU_labelv7-B4-TianTan-10k.jsonl",
         preprocess_func=MedAISUv4Preprocessor(),
         loader=DatasetLoader,
     )

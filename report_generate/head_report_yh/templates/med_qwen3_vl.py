@@ -8,8 +8,8 @@ from swift.template.templates.qwen import Qwen3VLTemplate, QwenTemplateMeta
 from swift.template.template_inputs import StdTemplateInputs
 from swift.template.utils import Context
 
-from med_swift.utils.io import read_zst_or_nii
-from med_swift.utils.transform import ResizeOnly
+from report_generate.head_report_yh.utils.io import read_zst_or_nii
+from report_generate.head_report_yh.utils.transform import ResizeOnly
 
 
 class MedQwen3VLTemplate(Qwen3VLTemplate):

@@ -55,4 +55,11 @@ register_dataset(
         loader=partial(DatasetLoader.load, load_from_cache_file=False, remove_unused_columns=False)
     )
 )
-
+register_dataset(
+    DatasetMeta(
+        dataset_name="HeadReport-TEST-AISU-label_v7-GoldTianTan-710",
+        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/test_dataset/TEST-AISU-label_v7-GoldTianTan-710-new_thick.jsonl",
+        preprocess_func=MedReportPreprocessor(),
+        loader=DatasetLoader,
+    )
+)

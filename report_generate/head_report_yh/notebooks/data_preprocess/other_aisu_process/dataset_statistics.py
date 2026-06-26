@@ -5,7 +5,7 @@ import json
 from collections import Counter
 import os
 
-FILE_PATH = "/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/sub_aisu_dataset/tt79k-AISU_labelv7-train-sample500_pos.jsonl"
+FILE_PATH = "/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/test_dataset/TEST-AISU-label_v7-GoldYiMai-541-v2.jsonl"
 aisu_txt = "/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/label_v7.txt"
 # aisu_txt = ["骨骼病变软组织病变_颅骨骨折", "骨骼病变软组织病变_颅底骨折", "骨骼病变软组织病变_面颅骨骨折", "骨骼病变软组织病变_骨肿瘤", "骨骼病变软组织病变_陈旧性骨折"]
 

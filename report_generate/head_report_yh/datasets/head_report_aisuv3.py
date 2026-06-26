@@ -31,8 +31,11 @@ class MedAISUv3Preprocessor(ResponsePreprocessor):
         )
       return "\n\n".join(lines)
 
+    def _get_image_path(self, row: Dict[str, Any]) -> str:
+        return row.get(image_name_aisu) or row["zst_path"]
+
     def preprocess(self, row: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-        path_image = row[image_name_aisu]
+        path_image = self._get_image_path(row)
         aisu_text = row[aisu_report] if aisu_report in row else row["structured_aisu"]
         content = self._format_output(aisu_text)
         aisu_list_str = ",".join(KEYWORDS)
