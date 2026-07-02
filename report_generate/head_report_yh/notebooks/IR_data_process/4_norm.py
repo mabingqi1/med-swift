@@ -3,12 +3,12 @@ from pathlib import Path
 import re
 
 input_jsons = [
-    "/yinghepool/mabingqi/med-projects/report_generate/head_report_yh/notebooks/IR_data_process/3_series_results_batch3_fracture_train.jsonl"
+    "/yinghepool/mabingqi/med-projects/report_generate/head_report_yh/notebooks/IR_data_process/3_series_results_313_test.jsonl"
 ]
-target_json = "/yinghepool/mabingqi/med-projects/report_generate/head_report_yh/notebooks/IR_data_process/1_report2aisu_batch3_fracture_train.jsonl"
+target_json = "/yinghepool/mabingqi/med-projects/report_generate/head_report_yh/notebooks/IR_data_process/1_report2aisu_313_test.jsonl"
 
-OUT_DIR = Path("/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0")
-out_merged = OUT_DIR / "TRAIN-AISU_label_v7-B3-YiMai_Fracture-1.7k.jsonl"
+OUT_DIR = Path("/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/test_dataset")
+out_merged = OUT_DIR / "TEST-AISU_label_v7-YiMai-313.jsonl"
 out_no_zst = f"./{out_merged.stem}_no_zst.jsonl"
 
 

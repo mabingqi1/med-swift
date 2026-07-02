@@ -11,10 +11,10 @@ from pathlib import Path
 
 # ===== 配置 =====
 XLSX_PATH = [
-    "/yinghepool/mabingqi/med-projects/report_generate/head_report_yh/notebooks/IR_data_process/CT颅脑骨折AISU补充报告修改·260525.xlsx",
+    "/yinghepool/mabingqi/med-projects/report_generate/head_report_yh/notebooks/IR_data_process/标注任务统计-20260629113259.xlsx",
 ]
 DICOM_BASE = [
-    "/yinghepool/HT_data/iResearch/030-15/20260525170041/dicom"
+    "/yinghepool/HT_data/iResearch/056-1/20260303150346/dicom"
 ]
 API_URL = "http://172.16.2.88:30913/interface_head_ct/run_full"
 JSONL_PATH = "/yinghepool/mabingqi/med-projects/report_generate/head_report_yh/notebooks/IR_data_process/3_series_results_batch3_fracture_train.jsonl"
@@ -23,7 +23,7 @@ TIMEOUT = 300
 # ===== 读取 XLSX =====
 rows = []
 for xlsx_path in XLSX_PATH:
-    df = pd.read_excel(xlsx_path, sheet_name=1)
+    df = pd.read_excel(xlsx_path, sheet_name=0)
     for _, row in df.iterrows():
         rows.append(row.to_dict())
 print(f"共 {len(rows)} 条数据")
@@ -49,8 +49,10 @@ with open(JSONL_PATH, "a", encoding="utf-8") as jsonl_f:
         if str(study_uid) in done_ids:
             print(f"[{i+1}/{len(rows)}] SKIP {check_id}: 已处理")
             continue
-        report_wys = row["影像所见（修改后）"]
-        report_wyg = row["影像诊断（修改后）"]
+        # report_wys = row["影像所见（修改后）"]
+        # report_wyg = row["影像诊断（修改后）"]
+        report_wys = row["影像所见"]
+        report_wyg = row["影像诊断"]        
 
         # 构造 series_dcms_dict
         dicom_dir = None

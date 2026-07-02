@@ -54,14 +54,6 @@ TEST Dataset
 """
 register_dataset(
     DatasetMeta(
-        dataset_name="HeadReport-TEST-AISU-label_v7-GoldYiMai-541",
-        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/test_dataset/TEST-AISU-label_v7-GoldYiMai-541.jsonl",
-        preprocess_func=MedAISUv4Preprocessor(),
-        loader=DatasetLoader,
-    )
-)
-register_dataset(
-    DatasetMeta(
         dataset_name="HeadReport-TEST-AISU-label_v7-GoldYiMai-541-v2",
         dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/test_dataset/TEST-AISU-label_v7-GoldYiMai-541-v2.jsonl",
         preprocess_func=MedAISUv4Preprocessor(),
@@ -70,12 +62,21 @@ register_dataset(
 )
 register_dataset(
     DatasetMeta(
-        dataset_name="HeadReport-TEST-AISU-label_v7-GoldTianTan-710",
-        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/test_dataset/TEST-AISU-label_v7-GoldTianTan-710-new_thick.jsonl",
+        dataset_name="HeadReport-TEST-AISU-label_v7-GoldTianTan-710-v2",
+        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/test_dataset/TEST-AISU-label_v7-GoldTianTan-710-v2.jsonl",
         preprocess_func=MedAISUv4Preprocessor(),
         loader=DatasetLoader,
     )
 )
+register_dataset(
+    DatasetMeta(
+        dataset_name="HeadReport-TEST-AISU-label_v7-YiMai-313",
+        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/test_dataset/TEST-AISU_label_v7-YiMai-313.jsonl",
+        preprocess_func=MedAISUv4Preprocessor(),
+        loader=DatasetLoader,
+    )
+)
+
 """
 CPT Dataset
 """
