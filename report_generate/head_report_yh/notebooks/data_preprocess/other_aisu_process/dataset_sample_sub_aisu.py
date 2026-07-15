@@ -3,6 +3,12 @@ from collections import defaultdict
 from pathlib import Path
 import random
 
+# 手动指定需要定向选择的 AIU_AISU 标签。
+TARGET_AISU_LABELS = [
+    "脑组织病变_肿物", "脑室病变_脑积水", "窦腔病变_鼻窦囊肿", "脑组织病变_脑梗死（>1.5cm）", "骨骼病变软组织病变_皮下软组织肿胀",
+    "其它病变_密度异常", "骨骼病变软组织病变_骨性突起", "骨骼病变软组织病变_骨肿瘤", "鞍区病变_空泡蝶鞍"
+]
+
 def load_jsonl(file_path):
     """加载 JSONL 文件"""
     data = []
@@ -21,69 +27,65 @@ def count_aisu_labels(data):
             label_counts[label] += 1
     return label_counts
 
-def get_min_frequency_label(aisu_labels, label_counts):
-    """获取样本中频率最低的标签及其频率"""
-    if not aisu_labels:
-        return None, float('inf')
-    
-    min_label = None
-    min_count = float('inf')
-    for label in aisu_labels:
-        if label_counts[label] < min_count:
-            min_count = label_counts[label]
-            min_label = label
-    return min_label, min_count
+def get_aisu_labels(item):
+    """获取单条样本中的 AISU 标签列表"""
+    struc_aisu = item.get("structure_aisu_v7", [])
+    return [f"{aisu_dict.get('AIU_AISU')}" for aisu_dict in struc_aisu]
 
-def sample_data(data, label_counts, max_samples=500):
-    """
-    按照最少标签优先的策略采样数据
-    优先保证低于500例的标签全部提取，高于500例的标签至少取500例（可以超过）
-    """
-    # 为每个样本计算其最低频率标签
-    samples_with_priority = []
+def count_target_labels(data, target_labels):
+    """统计目标 AISU 标签在数据中的命中样本数"""
+    target_label_set = set(target_labels)
+    target_counts = defaultdict(int)
     for item in data:
-        struc_aisu = item.get("structure_aisu_v7", [])
-        aisu_labels = [f"{aisu_dict.get('AIU_AISU')}" for aisu_dict in struc_aisu]
-        min_label, min_count = get_min_frequency_label(aisu_labels, label_counts)
-        samples_with_priority.append((min_count, item, aisu_labels))
+        matched_labels = set(get_aisu_labels(item)) & target_label_set
+        for label in matched_labels:
+            target_counts[label] += 1
+    return target_counts
+
+def sample_data_by_target_labels(data, target_labels, max_samples=500):
+    """
+    按手动输入的 AISU 标签列表定向采样数据。
+    只保留包含目标 AISU 标签的样本：
+    - 如果某目标标签原始命中数小于 max_samples，则全部保留；
+    - 如果某目标标签原始命中数大于等于 max_samples，则最多补到 max_samples。
+    max_samples <= 0 时不限制每个目标标签数量。
+    """
+    if not target_labels:
+        raise ValueError("TARGET_AISU_LABELS 为空，请先手动填写需要定向选择的 AISU 标签。")
     
-    # 按照最低频率排序（从低到高）
-    samples_with_priority.sort(key=lambda x: x[0])
-    
-    # 开始采样
+    target_label_set = set(target_labels)
+    target_counts = count_target_labels(data, target_labels)
     sampled_data = []
+    sampled_ids = set()
     label_sampled_counts = defaultdict(int)
     
-    for min_count, item, aisu_labels in samples_with_priority:
-        # 检查是否有任何小于1000例的标签还未达到其原始数量
-        has_small_label_need_more = False
-        for label in aisu_labels:
-            original_count = label_counts[label]
-            if original_count < max_samples:
-                # 对于小于500例的标签，必须全部提取
-                if label_sampled_counts[label] < original_count:
-                    has_small_label_need_more = True
+    for item in data:
+        aisu_labels = get_aisu_labels(item)
+        matched_labels = [label for label in aisu_labels if label in target_label_set]
+        if not matched_labels:
+            continue
+        
+        if max_samples <= 0:
+            should_add = True
+        else:
+            should_add = False
+            for label in matched_labels:
+                original_count = target_counts[label]
+                target_count = min(original_count, max_samples)
+                if label_sampled_counts[label] < target_count:
+                    should_add = True
                     break
         
-        # 如果有小于500例的标签还需要样本，直接添加
-        if has_small_label_need_more:
+        if should_add:
+            item_key = id(item)
+            if item_key in sampled_ids:
+                continue
+            sampled_ids.add(item_key)
             sampled_data.append(item)
-            for label in aisu_labels:
+            for label in matched_labels:
                 label_sampled_counts[label] += 1
-        else:
-            # 所有标签都是大于等于1000例的，检查是否所有标签都至少有1000例
-            can_add = True
-            for label in aisu_labels:
-                if label_sampled_counts[label] >= max_samples:
-                    can_add = False
-                    break
-            
-            if can_add:
-                sampled_data.append(item)
-                for label in aisu_labels:
-                    label_sampled_counts[label] += 1
     
-    return sampled_data, label_sampled_counts
+    return sampled_data, label_sampled_counts, target_counts
 
 def save_jsonl(data, output_path):
     """保存为 JSONL 文件"""
@@ -93,11 +95,11 @@ def save_jsonl(data, output_path):
 
 def main():
     input_file = '/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/TRAIN-CPT-AISU_labelv7-TianTan-79k.jsonl'
-    output_file = '/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/sub_aisu_dataset/tt79k-AISU_labelv7-train-sample1000_pos.jsonl'
+    output_file = '/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/sub_aisu_dataset/tt79k-AISU_labelv7-train-q2_aisu_2000.jsonl'
     
     # 定义阴性样本与采样后阳性样本的比例 (例如 0.5 表示 2阳:1阴)
     NEGATIVE_RATIO = 0.0
-    MAX_SAMPLES_PER_CLASS = 00 
+    MAX_SAMPLES_PER_CLASS = 2000 
 
     print("加载数据...")
     data = load_jsonl(input_file)
@@ -122,16 +124,21 @@ def main():
     label_counts = count_aisu_labels(pos_data) # 只统计阳性数据的标签
     print(f"标签种类数: {len(label_counts)}")
     
-    # ...existing code...
-    # (打印排序逻辑可以保留，但只针对 label_counts)
+    print("\n手动指定的目标 AISU 标签:")
+    for label in TARGET_AISU_LABELS:
+        print(f"  {label}: 原始命中 {label_counts.get(label, 0)}")
     
-    print("\n开始对阳性数据进行采样...")
-    # 只对阳性数据应用长尾采样策略
-    sampled_pos_data, label_sampled_counts = sample_data(pos_data, label_counts, max_samples=MAX_SAMPLES_PER_CLASS)
+    print("\n开始按目标 AISU 标签对阳性数据进行定向采样...")
+    sampled_pos_data, label_sampled_counts, target_counts = sample_data_by_target_labels(
+        pos_data,
+        TARGET_AISU_LABELS,
+        max_samples=MAX_SAMPLES_PER_CLASS,
+    )
     print(f"阳性数据采样后数量: {len(sampled_pos_data)}")
     
-    # ...existing code...
-    # (打印各标签采样统计逻辑保留)
+    print("\n目标 AISU 标签采样统计:")
+    for label in TARGET_AISU_LABELS:
+        print(f"  {label}: {label_sampled_counts.get(label, 0)} / {target_counts.get(label, 0)}")
     
     # 2. 对阴性数据进行配比采样
     target_neg_count = int(len(sampled_pos_data) * NEGATIVE_RATIO)

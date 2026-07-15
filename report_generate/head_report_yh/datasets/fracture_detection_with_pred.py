@@ -147,7 +147,6 @@ register_dataset(
         loader=DatasetLoader,
     )
 )
-
 register_dataset(
     DatasetMeta(
         dataset_name="FractureDetection-TRAIN-B2-4.9k-with-pred",
@@ -156,7 +155,14 @@ register_dataset(
         loader=DatasetLoader,
     )
 )
-
+register_dataset(
+    DatasetMeta(
+        dataset_name="HeadReport-TRAIN-AISU_label_v7-B4-TianTan-10k",
+        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/TRAIN-CPT-AISU_labelv7-B4-TianTan-10k.jsonl",
+        preprocess_func=FractureDetectionWithPredPreprocessor(use_gt_as_prediction=True),
+        loader=DatasetLoader,
+    )
+)
 # 验证集 - 使用小模型的实际推理结果
 register_dataset(
     DatasetMeta(
@@ -185,7 +191,7 @@ register_dataset(
     )
 )
 
-# 测试集 - 一脉541数据集
+# 测试集 - 一脉541 v2数据集
 register_dataset(
     DatasetMeta(
         dataset_name="FractureDetection-TEST-YiMai-541-with-pred",
@@ -195,7 +201,7 @@ register_dataset(
     )
 )
 
-# 测试集 - 天坛710数据集
+# 测试集 - 天坛710 v2数据集
 register_dataset(
     DatasetMeta(
         dataset_name="FractureDetection-TEST-TianTan-710-with-pred",

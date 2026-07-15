@@ -6,10 +6,10 @@ from typing import Any, Dict, Tuple
 
 
 BASE_INPUT_PATH = Path(
-    "/yinghepool/mabingqi/med-projects/exps/v1.1/HeadReportAISU_CPT-tt20w_SFT-19k/v1/output/inference/HeadReport-TEST-AISU-label_v7-GoldTianTan-710-v2/infer_results-checkpoint-600.jsonl"
+    "/yinghepool/mabingqi/med-projects/exps/v1.1/HeadReportAISU_CPT-tt20w_SFT-19k/v1/output/inference/HeadReport-TEST-AISU-label_v7-GoldYiMai-541-v2/infer_results-checkpoint-600.jsonl"
 )
-INPUT_PATH = Path(f"{BASE_INPUT_PATH.parent}/{BASE_INPUT_PATH.stem}_1-merge_aisu{BASE_INPUT_PATH.suffix}")
-OUTPUT_PATH = Path(f"{BASE_INPUT_PATH.parent}/{BASE_INPUT_PATH.stem}_2-filtered_repeat_aisu{BASE_INPUT_PATH.suffix}")
+INPUT_PATH = Path(f"{BASE_INPUT_PATH.parent}/{BASE_INPUT_PATH.stem}_1-merge_aisu_tmp{BASE_INPUT_PATH.suffix}")
+OUTPUT_PATH = Path(f"{BASE_INPUT_PATH.parent}/{BASE_INPUT_PATH.stem}_2-filtered_repeat_aisu_tmp{BASE_INPUT_PATH.suffix}")
 
 PRED_FIELD = "pred_llm"
 

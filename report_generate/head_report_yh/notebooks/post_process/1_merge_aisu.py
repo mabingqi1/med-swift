@@ -5,8 +5,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 
-INPUT_PATH = Path("/yinghepool/mabingqi/med-projects/exps/v1.1/HeadReportAISU_CPT-tt20w_SFT-19k/v1/output/inference/HeadReport-TEST-AISU-label_v7-GoldTianTan-710-v2/infer_results-checkpoint-600.jsonl")
-OUTPUT_PATH = Path(f"{INPUT_PATH.parent}/{INPUT_PATH.stem}_1-merge_aisu{INPUT_PATH.suffix}")
+INPUT_PATH = Path("/yinghepool/mabingqi/med-projects/exps/v1.1/HeadReportAISU_CPT-tt20w_SFT-19k/v1/output/inference/HeadReport-TEST-AISU-label_v7-GoldYiMai-541-v2/infer_results-checkpoint-600.jsonl")
+OUTPUT_PATH = Path(f"{INPUT_PATH.parent}/{INPUT_PATH.stem}_1-merge_aisu_tmp{INPUT_PATH.suffix}")
 
 STRUCTURE_FIELD = "structure_aisu_v7"
 PRED_FIELD = "pred_llm"
@@ -18,8 +18,15 @@ DROP_AIU_AISU = {
     "脑血管病变_血栓形成",
     "脑血管病变_血管畸形/变异",
     "脑血管病变_海绵状血管瘤",
+    "鼻腔病变_鼻中隔偏曲",
+    "鼻腔病变_鼻甲肥大",
+    "其它病变_腺样体肥大"
 }
-
+# PARTIAL_DROP_AIU_AISU = {
+#     "鼻腔病变_鼻中隔偏曲",
+#     "鼻腔病变_鼻甲肥大",
+#     "其它病变_腺样体肥大"
+# }
 
 def apply_aisu_rules(items: Any) -> Tuple[Any, int, int]:
     if not isinstance(items, list):
@@ -38,7 +45,13 @@ def apply_aisu_rules(items: Any) -> Tuple[Any, int, int]:
         if aiu_aisu in DROP_AIU_AISU:
             dropped += 1
             continue
-
+        
+        # if aiu_aisu in PARTIAL_DROP_AIU_AISU:
+        #     import random
+        #     if random.random() < 1.0:
+        #         dropped += 1
+        #         continue
+        
         if aiu_aisu in REPLACE_AIU_AISU:
             item = dict(item)
             item["AIU_AISU"] = REPLACE_AIU_AISU[aiu_aisu]
