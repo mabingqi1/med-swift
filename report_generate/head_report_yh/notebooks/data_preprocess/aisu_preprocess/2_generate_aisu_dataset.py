@@ -16,7 +16,7 @@ import os
 import re
 
 FILE_PATH = '/yinghepool/mabingqi/med-projects/report_generate/head_report_yh/notebooks/data_preprocess/aisu_preprocess/aisu_tmp_result.jsonl'
-OUTPUT_PATH = "/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/TRAIN-CPT-AISU_labelv7-B4-TianTan-10k.jsonl"
+OUTPUT_PATH = "/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v2.0/TRAIN-AISU_label_v7-B5-TianTan-10k.jsonl"
 THINK_PREFIX = "<think>\n\n</think>\n\n"
 
 

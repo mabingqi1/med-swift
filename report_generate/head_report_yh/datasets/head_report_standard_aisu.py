@@ -155,3 +155,11 @@ register_dataset(
         loader=DatasetLoader,
     )
 )
+register_dataset(
+    DatasetMeta(
+        dataset_name="HeadReport-TRAIN-AISU_label_v7-B5-TianTan-10k",
+        dataset_path="/yinghepool/mabingqi/dataset/vlm/head_report/aisu_level/v3.0/TRAIN-AISU_label_v7-B5-TianTan-10k.jsonl",
+        preprocess_func=MedAISUv4Preprocessor(),
+        loader=DatasetLoader,
+    )
+)

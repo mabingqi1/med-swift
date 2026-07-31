@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 
-INPUT_PATH = Path("/yinghepool/mabingqi/med-projects/exps/v1.1/HeadReportAISU_CPT-tt20w_SFT-19k/v1/output/inference/HeadReport-TEST-AISU-label_v7-GoldYiMai-541-v2/infer_results-checkpoint-600.jsonl")
+INPUT_PATH = Path("/yinghepool/mabingqi/med-projects/exps/v1.1/HeadReportAISU_CPT-tt20w_SFT-29k/v1/output/inference/HeadReport-TEST-AISU-label_v7-GoldTianTan-710-v2/infer_results-checkpoint-600.jsonl")
 OUTPUT_PATH = Path(f"{INPUT_PATH.parent}/{INPUT_PATH.stem}_1-merge_aisu_tmp{INPUT_PATH.suffix}")
 
 STRUCTURE_FIELD = "structure_aisu_v7"
